@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+#st{width:1080px;height:1920px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2E5A47 0%,#1A3A2E 45%,#0F2219 100%);font-family:Inter,sans-serif;color:#FFF6EA}
+.l{position:absolute;border-radius:50%;filter:blur(18px)}
+.f{position:absolute;border-radius:50%;background:#fff}
+.sc{position:absolute;left:90px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0}
+h1{font-family:'Playfair Display',serif;font-weight:800;font-size:122px;line-height:1.08;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+h2{font-family:'Playfair Display',serif;font-weight:600;font-size:92px;line-height:1.15;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+p{font-size:54px;line-height:1.4;margin-top:50px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+em{font-style:normal;color:#F3C969}
+.ic{font-size:180px;margin-bottom:40px}
+#garl{position:absolute;top:0;left:0;right:0;height:170px}
+#handle{position:absolute;bottom:170px;left:0;right:0;text-align:center;font-size:36px;font-weight:600;opacity:.8;letter-spacing:1px}
+</style></head><body><div id="st">
+<div id="lights"></div><svg id="garl" viewBox="0 0 1080 170"></svg><div id="snow"></div>
+<div class="sc" id="c0"><div class="ic">🎄</div><h1>¿Por qué en Navidad <em>gastas más?</em></h1></div>
+<div class="sc" id="c1"><h1>No es el frío.</h1><h1 style="margin-top:20px"><em>Es tu cerebro.</em></h1></div>
+<div class="sc" id="c2"><div class="ic">✨</div><h2>Las luces cálidas te relajan…</h2><p>y te quedas más tiempo en la tienda.</p></div>
+<div class="sc" id="c3"><div class="ic">🍪</div><h2>El olor a canela y galleta…</h2><p>despierta recuerdos de infancia.</p></div>
+<div class="sc" id="c4"><div class="ic">🎶</div><h2>Los villancicos…</h2><p>activan la nostalgia.</p></div>
+<div class="sc" id="c5"><h1>Y un cerebro <em>nostálgico</em>…</h1><h1 style="margin-top:20px">gasta más.</h1></div>
+<div class="sc" id="c6"><div class="ic">🎁</div><h2>¿Tu tienda <em>huele, suena y brilla</em> a Navidad?</h2><p>Sígueme para más neuromarketing.</p></div>
+<div id="handle">@rosa_inglada</div>
+</div>
+<script>
+let s=7;const R=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+const st=document.getElementById('st');
+// bokeh lights
+const cols=['#F3C969','#E8734A','#FFE3A3','#C9463D','#F7D488'];const L=[];
+for(let i=0;i<22;i++){const d=document.createElement('div');d.className='l';const sz=40+R()*110;Object.assign(d.style,{width:sz+'px',height:sz+'px',left:R()*1080-sz/2+'px',top:R()*1920-sz/2+'px',background:cols[i%5]});document.getElementById('lights').appendChild(d);L.push({d,ph:R()*6.28,sp:.6+R()*1.2,b:.18+R()*.25});}
+// garland bulbs
+const g=document.getElementById('garl');let path='M0,40 ';for(let x=0;x<=1080;x+=135){path+=`Q${x+67},120 ${x+135},40 `}
+g.innerHTML=`<path d="${path}" stroke="#0B1A13" stroke-width="5" fill="none"/>`;const B=[];
+for(let i=0;i<16;i++){const x=34+i*67.5;const seg=(x%135)/135;const y=40+80*4*seg*(1-seg)*0.5+20;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y+18);c.setAttribute('r',16);c.setAttribute('fill',cols[i%5]);g.appendChild(c);B.push({c,ph:i*0.9});}
+// snow
+const F=[];for(let i=0;i<120;i++){const d=document.createElement('div');d.className='f';const z=R();const sz=4+z*12;Object.assign(d.style,{width:sz+'px',height:sz+'px',opacity:.35+z*.6});document.getElementById('snow').appendChild(d);F.push({d,x:R()*1080,y0:R()*2100,v:60+z*140,a:20+R()*40,ph:R()*6.28});}
+// scenes [start,end]
+const S=[[0,3.0],[3.0,5.6],[5.6,8.6],[8.6,11.6],[11.6,14.4],[14.4,17.2],[17.2,21.5]];
+window.render=t=>{
+ for(const l of L){l.d.style.opacity=l.b+0.15*Math.sin(t*l.sp+l.ph)}
+ for(const b of B){b.c.setAttribute('opacity',0.55+0.45*Math.max(0,Math.sin(t*3+b.ph)))}
+ for(const f of F){const y=(f.y0+t*f.v)%2100-90;f.d.style.transform=`translate(${f.x+f.a*Math.sin(t*0.8+f.ph)}px,${y}px)`}
+ S.forEach(([a,b],i)=>{const el=document.getElementById('c'+i);const fi=0.45;let o=0,dy=0,sc=1;
+  if(t>=a&&t<=b){const k=Math.min(1,(t-a)/fi);const ko=i==S.length-1?1:Math.min(1,(b-t)/fi);o=Math.min(k,ko);const e=1-Math.pow(1-k,3);dy=(1-e)*60;sc=1+0.03*((t-a)/(b-a));}
+  el.style.opacity=o;el.style.transform=`translateY(${dy}px) scale(${sc})`;});
+};
+render(0);
+</script></body></html>
